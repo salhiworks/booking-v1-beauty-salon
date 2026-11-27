@@ -1,20 +1,35 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
-if (!supabaseUrl || !supabaseAnonKey) {
+/**
+ * True when real Supabase settings are present. Without them the site runs in
+ * demo mode: sample services and hours, simulated bookings, nothing is saved.
+ */
+export const isSupabaseConfigured =
+  !!supabaseUrl &&
+  !!supabaseAnonKey &&
+  /^https:\/\/.+\.supabase\.co\/?$/.test(supabaseUrl) &&
+  !supabaseUrl.includes('your-project-ref') &&
+  !supabaseAnonKey.includes('your-supabase');
+
+if (!isSupabaseConfigured) {
   // eslint-disable-next-line no-console
   console.warn(
-    '[Supabase] Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY. ' +
-      'Add them to your .env file before running the app.',
+    '[Supabase] VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY are not set: running in demo mode. ' +
+      'Add them to .env.local to connect your own Supabase project.',
   );
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true,
+export const supabase = createClient(
+  isSupabaseConfigured ? supabaseUrl! : 'https://demo-mode.invalid',
+  isSupabaseConfigured ? supabaseAnonKey! : 'demo-mode',
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+    },
   },
-});
+);

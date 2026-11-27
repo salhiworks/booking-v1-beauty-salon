@@ -5,7 +5,8 @@ import Services from '../components/public/Services';
 import About from '../components/public/About';
 import Booking from '../components/public/Booking';
 import Footer from '../components/public/Footer';
-import { supabase } from '../lib/supabase';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { DEMO_HOURS, DEMO_SERVICES, DEMO_SETTINGS } from '../lib/demoData';
 import type {
   BlockedDate,
   BusinessHour,
@@ -27,6 +28,15 @@ export default function HomePage() {
     let cancelled = false;
 
     async function load() {
+      if (!isSupabaseConfigured) {
+        // Demo mode: sample content, no database.
+        setServices(DEMO_SERVICES);
+        setBusinessHours(DEMO_HOURS);
+        setBlockedDates([]);
+        setSettings(DEMO_SETTINGS);
+        setLoadingServices(false);
+        return;
+      }
       const [svcRes, hoursRes, blockedRes, settingsRes] = await Promise.all([
         supabase
           .from('services')

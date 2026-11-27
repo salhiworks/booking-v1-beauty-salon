@@ -10,7 +10,7 @@ import Services from '../components/admin/Services';
 import BusinessHours from '../components/admin/BusinessHours';
 import BlockedDates from '../components/admin/BlockedDates';
 import BusinessSettingsPage from '../components/admin/BusinessSettingsPage';
-import { supabase } from '../lib/supabase';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { BusinessSettings } from '../lib/types';
 
 export default function AdminPage() {
@@ -32,6 +32,22 @@ export default function AdminPage() {
       cancelled = true;
     };
   }, [auth.isAdmin]);
+
+  // Demo mode: no Supabase project connected, so there is no dashboard data.
+  if (!isSupabaseConfigured) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-ivory px-6 text-center">
+        <div className="max-w-md">
+          <p className="text-lg font-medium text-ink">Demo mode</p>
+          <p className="mt-2 text-sm text-ink/70">
+            This preview is not connected to a database. Add VITE_SUPABASE_URL and
+            VITE_SUPABASE_ANON_KEY to .env.local to use the dashboard with your own Supabase project.
+          </p>
+          <Link to="/" className="mt-6 inline-block text-sm underline">Back to the website</Link>
+        </div>
+      </div>
+    );
+  }
 
   // Loading state: only while we genuinely don't know yet.
   if (auth.loading) {

@@ -33,7 +33,7 @@ import {
   toTimeString,
 } from '../../lib/time';
 import { formatDuration, formatPrice } from '../../lib/format';
-import { supabase } from '../../lib/supabase';
+import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 
 interface BookingProps {
   services: Service[];
@@ -137,7 +137,10 @@ export default function Booking({
 
     // Per spec: insert only — do NOT chain .select(). Public RLS allows insert,
     // not read. Show the success screen from local form data.
-    const { error } = await supabase.from('appointments').insert(payload);
+    // Demo mode (no Supabase project connected): simulate the request, save nothing.
+    const { error } = isSupabaseConfigured
+      ? await supabase.from('appointments').insert(payload)
+      : await new Promise<{ error: null }>((resolve) => setTimeout(() => resolve({ error: null }), 600));
     setSubmitting(false);
 
     if (error) {
