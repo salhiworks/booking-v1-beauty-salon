@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Building2, CheckCircle2, Clock4, Loader2, Mail, MapPin, Phone } from 'lucide-react';
+import { Building2, CheckCircle2, Clock4, Globe, Loader2, Mail, MapPin, Phone } from 'lucide-react';
 import PageHeader from './PageHeader';
 import { supabase } from '../../lib/supabase';
 import type { BusinessSettings } from '../../lib/types';
@@ -12,6 +12,7 @@ interface Draft {
   business_address: string;
   slot_interval_minutes: number;
   booking_notice_hours: number;
+  time_zone: string;
 }
 
 const EMPTY: Draft = {
@@ -21,6 +22,7 @@ const EMPTY: Draft = {
   business_address: '',
   slot_interval_minutes: 30,
   booking_notice_hours: 2,
+  time_zone: 'America/Los_Angeles',
 };
 
 export default function BusinessSettingsPage({
@@ -51,6 +53,7 @@ export default function BusinessSettingsPage({
         business_address: s.business_address ?? '',
         slot_interval_minutes: s.slot_interval_minutes ?? 30,
         booking_notice_hours: s.booking_notice_hours ?? 2,
+        time_zone: s.time_zone ?? 'America/Los_Angeles',
       });
     }
     setLoading(false);
@@ -70,6 +73,7 @@ export default function BusinessSettingsPage({
       business_address: draft.business_address.trim() || null,
       slot_interval_minutes: Math.max(5, Math.round(draft.slot_interval_minutes)),
       booking_notice_hours: Math.max(0, Math.round(draft.booking_notice_hours)),
+      time_zone: draft.time_zone.trim() || 'America/Los_Angeles',
     };
 
     let result;
@@ -208,6 +212,23 @@ export default function BusinessSettingsPage({
                 />
                 <p className="mt-1 text-xs text-mocha-500">
                   Minimum hours before a client can book. Use 2 to avoid last-minute bookings.
+                </p>
+              </div>
+
+              <div>
+                <label className="field-label inline-flex items-center gap-1.5">
+                  <Globe className="h-3.5 w-3.5" />
+                  Time Zone
+                </label>
+                <input
+                  type="text"
+                  value={draft.time_zone}
+                  onChange={(e) => setDraft({ ...draft, time_zone: e.target.value })}
+                  placeholder="America/New_York"
+                  className="field-input"
+                />
+                <p className="mt-1 text-xs text-mocha-500">
+                  IANA time zone, e.g. America/New_York
                 </p>
               </div>
             </div>

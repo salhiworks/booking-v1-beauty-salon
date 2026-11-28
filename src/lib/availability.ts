@@ -1,6 +1,6 @@
-import { supabase } from './supabase';
+import { isSupabaseConfigured, supabase } from './supabase';
+import { businessNow } from './businessTime';
 import type {
-  Appointment,
   BlockedDate,
   BusinessHour,
   BusinessSettings,
@@ -20,7 +20,7 @@ import {
  * - business_settings.slot_interval_minutes (gap between slot starts)
  * - business_settings.booking_notice_hours (cannot book sooner than this)
  * - blocked_dates (entire day is off)
- * - existing appointments (overlap rule)
+ * - busy times from get_booked_slots (overlap rule; no personal data)
  * - services.duration_minutes (so end_time is computed correctly)
  */
 export async function getAvailableSlots(params: {
@@ -55,7 +55,8 @@ export async function getAvailableSlots(params: {
   // 4. Build candidate slots stepping by the slot interval.
   const stepMinutes = settings?.slot_interval_minutes ?? 30;
   const noticeMs = (settings?.booking_notice_hours ?? 2) * 60 * 60 * 1000;
-  const earliest = new Date(Date.now() + noticeMs);
+  // Notice is measured on the business clock (settings.time_zone), never the visitor's.
+  const earliest = new Date(businessNow(settings?.time_zone).getTime() + noticeMs);
 
   const candidates: TimeSlot[] = [];
   let cursor = new Date(dayStart);
@@ -73,20 +74,19 @@ export async function getAvailableSlots(params: {
 
   if (candidates.length === 0) return [];
 
-  // 5. Fetch existing appointments for that day to subtract overlapping ones.
-  const { data: existing, error } = await supabase
-    .from('appointments')
-    .select('start_time, end_time, status, appointment_date')
-    .eq('appointment_date', ymd)
-    .neq('status', 'cancelled');
+  // Demo mode: no Supabase project, so there are no busy times to subtract.
+  if (!isSupabaseConfigured) return candidates;
+
+  // 5. Fetch that day's busy times (pending and confirmed only) to subtract overlapping ones.
+  const { data: existing, error } = await supabase.rpc('get_booked_slots', { p_from: ymd, p_to: ymd });
 
   if (error) {
-    // If we cannot read appointments due to RLS, fall back to showing candidates.
-    // Booking will still respect server-side constraints.
+    // Continue with no busy times: the database is the final check on insert.
+    console.warn('Could not load booked times:', error.message);
     return candidates;
   }
 
-  const taken: { start: Date; end: Date }[] = (existing ?? []).map((row: any) => ({
+  const taken: { start: Date; end: Date }[] = ((existing ?? []) as { start_time: string; end_time: string }[]).map((row) => ({
     start: combineDateAndTime(date, row.start_time),
     end: combineDateAndTime(date, row.end_time),
   }));

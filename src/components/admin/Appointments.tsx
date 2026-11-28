@@ -22,6 +22,7 @@ export default function Appointments() {
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   async function load() {
     setLoading(true);
@@ -66,6 +67,7 @@ export default function Appointments() {
 
   async function updateStatus(id: string, status: AppointmentStatus) {
     setUpdatingId(id);
+    setActionError(null);
     const { error } = await supabase
       .from('appointments')
       .update({ status })
@@ -73,6 +75,9 @@ export default function Appointments() {
     setUpdatingId(null);
     if (!error) {
       setAppts((prev) => prev.map((a) => (a.id === id ? { ...a, status } : a)));
+    } else {
+      // The status stays as it was; an overlap with another booking is refused by the database.
+      setActionError(error.code === '23P01' ? 'This time overlaps another booking.' : error.message || 'Could not update the status.');
     }
   }
 
@@ -91,6 +96,12 @@ export default function Appointments() {
         title="Manage your bookings"
         subtitle="Filter, search and update the status of every client request."
       />
+
+      {actionError && (
+        <div className="rounded-2xl border border-blush-300/60 bg-blush-50 px-4 py-3 text-sm text-blush-600">
+          {actionError}
+        </div>
+      )}
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-1.5">

@@ -27,13 +27,13 @@ import {
 } from '../../lib/availability';
 import {
   addDays,
-  startOfDay,
   toDateString,
   toLongDateLabel,
   toTimeString,
 } from '../../lib/time';
 import { formatDuration, formatPrice } from '../../lib/format';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import { businessToday } from '../../lib/businessTime';
 
 interface BookingProps {
   services: Service[];
@@ -63,11 +63,12 @@ export default function Booking({
 }: BookingProps) {
   const [step, setStep] = useState<Step>(1);
   const [service, setService] = useState<Service | null>(null);
-  const [calendarStart, setCalendarStart] = useState<Date>(startOfDay(new Date()));
+  const [calendarStart, setCalendarStart] = useState<Date>(() => businessToday(settings?.time_zone));
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [slots, setSlots] = useState<TimeSlot[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<TimeSlot | null>(null);
+  const [busyVersion, setBusyVersion] = useState(0);
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -114,7 +115,7 @@ export default function Booking({
     })
       .then((s) => setSlots(s))
       .finally(() => setLoadingSlots(false));
-  }, [service, selectedDate, businessHours, blockedDates, settings]);
+  }, [service, selectedDate, businessHours, blockedDates, settings, busyVersion]);
 
   const canSubmit = service && selectedDate && selectedSlot && fullName && email && phone;
 
@@ -144,7 +145,15 @@ export default function Booking({
     setSubmitting(false);
 
     if (error) {
-      setSubmitError(error.message);
+      if (error.code === '23P01') {
+        // Someone booked this time first: refresh busy times, back to time selection, keep the details.
+        setSubmitError(error.message || 'That time was just booked. Please choose another time.');
+        setSelectedSlot(null);
+        setBusyVersion((v) => v + 1);
+        setStep(2);
+      } else {
+        setSubmitError(error.message || 'Something went wrong. Please try again.');
+      }
       return;
     }
 
@@ -244,7 +253,13 @@ export default function Booking({
                 selectedSlot={selectedSlot}
                 onSelectSlot={(s) => setSelectedSlot(s)}
                 onBack={() => setStep(1)}
-                onNext={() => selectedSlot && setStep(3)}
+                onNext={() => {
+                  if (!selectedSlot) return;
+                  setSubmitError(null);
+                  setStep(3);
+                }}
+                timeZone={settings?.time_zone}
+                notice={submitError}
               />
             )}
 
@@ -436,6 +451,8 @@ function StepDateTime({
   onSelectSlot,
   onBack,
   onNext,
+  timeZone,
+  notice,
 }: {
   service: Service;
   calendarStart: Date;
@@ -449,8 +466,10 @@ function StepDateTime({
   onSelectSlot: (s: TimeSlot) => void;
   onBack: () => void;
   onNext: () => void;
+  timeZone?: string;
+  notice?: string | null;
 }) {
-  const today = startOfDay(new Date());
+  const today = businessToday(timeZone);
   const canGoBack = calendarStart > today;
 
   return (
@@ -525,6 +544,11 @@ function StepDateTime({
       </div>
 
       <div className="mt-10">
+        {notice && (
+          <p className="mb-4 rounded-2xl border border-blush-300/60 bg-blush-50 px-4 py-3 text-sm text-blush-600">
+            {notice}
+          </p>
+        )}
         <div className="flex items-center gap-2 text-sm text-mocha-600">
           <Clock className="h-4 w-4" />
           <span className="font-medium">Available times</span>
