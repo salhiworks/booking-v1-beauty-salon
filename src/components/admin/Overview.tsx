@@ -9,15 +9,17 @@ import {
 import PageHeader from './PageHeader';
 import { supabase } from '../../lib/supabase';
 import type { Appointment, Service } from '../../lib/types';
-import { toDateString } from '../../lib/time';
+import { businessToday, dateKey } from '../../lib/businessTime';
 import { formatDuration, formatPrice } from '../../lib/format';
 import { format } from 'date-fns';
 
 interface OverviewProps {
   brand?: string | null;
+  /** The business time zone; null (invalid setting) falls back to the device date. */
+  timeZone?: string | null;
 }
 
-export default function Overview({ brand }: OverviewProps) {
+export default function Overview({ brand, timeZone }: OverviewProps) {
   const [appts, setAppts] = useState<Appointment[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
@@ -44,7 +46,7 @@ export default function Overview({ brand }: OverviewProps) {
     };
   }, []);
 
-  const today = toDateString(new Date());
+  const today = dateKey(timeZone ? businessToday(timeZone) : new Date());
   const upcoming = appts.filter(
     (a) =>
       (a.appointment_date >= today && a.status !== 'cancelled' && a.status !== 'completed'),

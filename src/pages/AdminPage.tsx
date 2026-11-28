@@ -11,11 +11,14 @@ import BusinessHours from '../components/admin/BusinessHours';
 import BlockedDates from '../components/admin/BlockedDates';
 import BusinessSettingsPage from '../components/admin/BusinessSettingsPage';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { DEFAULT_TIME_ZONE, resolveTimeZone } from '../lib/businessTime';
 import type { BusinessSettings } from '../lib/types';
 
 export default function AdminPage() {
   const auth = useAdminAuth();
   const [brand, setBrand] = useState<string | null>(null);
+  // The business time zone for "today" in the dashboard (null = invalid setting).
+  const [timeZone, setTimeZone] = useState<string | null>(DEFAULT_TIME_ZONE);
 
   useEffect(() => {
     if (!auth.isAdmin) return;
@@ -23,10 +26,12 @@ export default function AdminPage() {
     (async () => {
       const { data } = await supabase
         .from('business_settings')
-        .select('business_name')
+        .select('*')
         .limit(1)
         .maybeSingle();
-      if (!cancelled) setBrand((data as BusinessSettings | null)?.business_name ?? null);
+      if (cancelled) return;
+      setBrand((data as BusinessSettings | null)?.business_name ?? null);
+      setTimeZone(resolveTimeZone(data as BusinessSettings | null));
     })();
     return () => {
       cancelled = true;
@@ -83,7 +88,7 @@ export default function AdminPage() {
   return (
     <AdminLayout user={auth.user} onSignOut={auth.signOut} brand={brand}>
       <Routes>
-        <Route path="/" element={<Overview brand={brand} />} />
+        <Route path="/" element={<Overview brand={brand} timeZone={timeZone} />} />
         <Route path="/appointments" element={<Appointments />} />
         <Route path="/services" element={<Services />} />
         <Route path="/hours" element={<BusinessHours />} />
@@ -91,7 +96,12 @@ export default function AdminPage() {
         <Route
           path="/settings"
           element={
-            <BusinessSettingsPage onSaved={(s) => setBrand(s.business_name ?? null)} />
+            <BusinessSettingsPage
+              onSaved={(s) => {
+                setBrand(s.business_name ?? null);
+                setTimeZone(resolveTimeZone(s));
+              }}
+            />
           }
         />
       </Routes>

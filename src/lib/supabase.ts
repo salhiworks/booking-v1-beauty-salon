@@ -14,7 +14,7 @@ export const isSupabaseConfigured =
   !supabaseUrl.includes('your-project-ref') &&
   !supabaseAnonKey.includes('your-supabase');
 
-if (!isSupabaseConfigured) {
+if (!isSupabaseConfigured && import.meta.env.DEV) {
   // eslint-disable-next-line no-console
   console.warn(
     '[Supabase] VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY are not set: running in demo mode. ' +

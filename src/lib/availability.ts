@@ -29,8 +29,10 @@ export async function getAvailableSlots(params: {
   businessHours: BusinessHour[];
   blockedDates: BlockedDate[];
   settings: BusinessSettings | null;
+  /** The business time zone (see businessTime.ts resolveTimeZone). */
+  timeZone: string;
 }): Promise<TimeSlot[]> {
-  const { date, service, businessHours, blockedDates, settings } = params;
+  const { date, service, businessHours, blockedDates, settings, timeZone } = params;
 
   // 1. Day blocked? Return early.
   const ymd = toDateString(date);
@@ -56,7 +58,7 @@ export async function getAvailableSlots(params: {
   const stepMinutes = settings?.slot_interval_minutes ?? 30;
   const noticeMs = (settings?.booking_notice_hours ?? 2) * 60 * 60 * 1000;
   // Notice is measured on the business clock (settings.time_zone), never the visitor's.
-  const earliest = new Date(businessNow(settings?.time_zone).getTime() + noticeMs);
+  const earliest = new Date(businessNow(timeZone).getTime() + noticeMs);
 
   const candidates: TimeSlot[] = [];
   let cursor = new Date(dayStart);
@@ -81,9 +83,8 @@ export async function getAvailableSlots(params: {
   const { data: existing, error } = await supabase.rpc('get_booked_slots', { p_from: ymd, p_to: ymd });
 
   if (error) {
-    // Continue with no busy times: the database is the final check on insert.
-    console.warn('Could not load booked times:', error.message);
-    return candidates;
+    // Never show "all free" when busy times are unknown: the caller shows a message instead.
+    throw new BusyTimesError(error.code);
   }
 
   const taken: { start: Date; end: Date }[] = ((existing ?? []) as { start_time: string; end_time: string }[]).map((row) => ({
@@ -96,6 +97,15 @@ export async function getAvailableSlots(params: {
       (t) => isSameDay(t.start, slot.start) && slot.start < t.end && slot.end > t.start,
     );
   });
+}
+
+/** Busy times could not be loaded; `missing` = get_booked_slots does not exist (older SQL). */
+export class BusyTimesError extends Error {
+  missing: boolean;
+  constructor(code?: string) {
+    super('Could not load booked times');
+    this.missing = code === 'PGRST202' || code === '42883';
+  }
 }
 
 /**

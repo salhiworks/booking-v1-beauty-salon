@@ -20,6 +20,8 @@ export default function HomePage() {
   const [blockedDates, setBlockedDates] = useState<BlockedDate[]>([]);
   const [settings, setSettings] = useState<BusinessSettings | null>(null);
   const [loadingServices, setLoadingServices] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reload, setReload] = useState(0);
 
   const [initialService, setInitialService] = useState<Service | null>(null);
   const bookingRef = useRef<HTMLDivElement | null>(null);
@@ -37,6 +39,8 @@ export default function HomePage() {
         setLoadingServices(false);
         return;
       }
+      setLoadError(false);
+      setLoadingServices(true);
       const [svcRes, hoursRes, blockedRes, settingsRes] = await Promise.all([
         supabase
           .from('services')
@@ -50,6 +54,13 @@ export default function HomePage() {
 
       if (cancelled) return;
 
+      if (svcRes.error || hoursRes.error || blockedRes.error || settingsRes.error) {
+        // Never fall back to demo data on a live site.
+        setLoadError(true);
+        setLoadingServices(false);
+        return;
+      }
+
       setServices((svcRes.data as Service[]) ?? []);
       setBusinessHours((hoursRes.data as BusinessHour[]) ?? []);
       setBlockedDates((blockedRes.data as BlockedDate[]) ?? []);
@@ -61,7 +72,7 @@ export default function HomePage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reload]);
 
   const scrollToBooking = useCallback(() => {
     const el = document.getElementById('booking');
@@ -96,6 +107,8 @@ export default function HomePage() {
             settings={settings}
             initialService={initialService}
             onReset={() => setInitialService(null)}
+            loadError={loadError}
+            onRetryLoad={() => setReload((n) => n + 1)}
           />
         </div>
       </main>

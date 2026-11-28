@@ -24,4 +24,5 @@ export const DEMO_SETTINGS: BusinessSettings = {
   business_address: '123 Elegance St, Beverly Hills, CA',
   slot_interval_minutes: 30,
   booking_notice_hours: 2,
+  time_zone: 'America/Los_Angeles',
 };
