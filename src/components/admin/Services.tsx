@@ -287,8 +287,9 @@ function ServiceModal({
 
         <div className="space-y-5 px-6 py-6">
           <div>
-            <label className="field-label">Name</label>
+            <label className="field-label" htmlFor="service-name">Name</label>
             <input
+              id="service-name"
               value={draft.name}
               onChange={(e) => setDraft({ ...draft, name: e.target.value })}
               placeholder="Signature Facial"
@@ -297,8 +298,9 @@ function ServiceModal({
           </div>
 
           <div>
-            <label className="field-label">Description</label>
+            <label className="field-label" htmlFor="service-description">Description</label>
             <textarea
+              id="service-description"
               value={draft.description}
               onChange={(e) => setDraft({ ...draft, description: e.target.value })}
               rows={3}
@@ -309,8 +311,9 @@ function ServiceModal({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="field-label">Duration (minutes)</label>
+              <label className="field-label" htmlFor="service-duration">Duration (minutes)</label>
               <input
+                id="service-duration"
                 type="number"
                 min={5}
                 step={5}
@@ -322,8 +325,9 @@ function ServiceModal({
               />
             </div>
             <div>
-              <label className="field-label">Price</label>
+              <label className="field-label" htmlFor="service-price">Price</label>
               <input
+                id="service-price"
                 type="number"
                 min={0}
                 step={1}
@@ -385,15 +389,19 @@ function ServiceModal({
 export function Switch({
   checked,
   onChange,
+  label,
 }: {
   checked: boolean;
   onChange: (v: boolean) => void;
+  /** Accessible name when the switch is not inside a <label>. */
+  label?: string;
 }) {
   return (
     <button
       onClick={() => onChange(!checked)}
       role="switch"
       aria-checked={checked}
+      aria-label={label}
       className={[
         'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors',
         checked ? 'bg-rosegold-400' : 'bg-mocha-400/30',

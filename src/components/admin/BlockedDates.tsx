@@ -66,8 +66,9 @@ export default function BlockedDates() {
       <div className="card-soft p-6">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-12">
           <div className="sm:col-span-4">
-            <label className="field-label">Date</label>
+            <label className="field-label" htmlFor="blocked-date">Date</label>
             <input
+              id="blocked-date"
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
@@ -75,8 +76,9 @@ export default function BlockedDates() {
             />
           </div>
           <div className="sm:col-span-6">
-            <label className="field-label">Reason (optional)</label>
+            <label className="field-label" htmlFor="blocked-reason">Reason (optional)</label>
             <input
+              id="blocked-reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Studio closed for training"

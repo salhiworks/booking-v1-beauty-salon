@@ -2,6 +2,13 @@ import { Mail, MapPin, Phone, Sparkles, Instagram, Facebook, Music } from 'lucid
 import { Link } from 'react-router-dom';
 import type { BusinessSettings } from '../../lib/types';
 
+// Social profiles: fill in a real URL to show an icon (entries without one stay hidden).
+const SOCIAL_LINKS = [
+  { label: 'Instagram', href: '', icon: Instagram },
+  { label: 'Facebook', href: '', icon: Facebook },
+  { label: 'TikTok', href: '', icon: Music },
+];
+
 interface FooterProps {
   settings: BusinessSettings | null;
 }
@@ -11,6 +18,7 @@ export default function Footer({ settings }: FooterProps) {
   const email = settings?.business_email?.trim();
   const phone = settings?.business_phone?.trim();
   const address = settings?.business_address?.trim();
+  const socialLinks = SOCIAL_LINKS.filter((s) => s.href);
 
   return (
     <footer id="footer" className="relative mt-16 overflow-hidden bg-espresso text-ivory">
@@ -37,18 +45,20 @@ export default function Footer({ settings }: FooterProps) {
             tailored entirely to you.
           </p>
 
-          <div className="mt-8 flex items-center gap-3">
-            {[Instagram, Facebook, Music].map((Icon, idx) => (
-              <a
-                key={idx}
-                href="#"
-                className="grid h-9 w-9 place-items-center rounded-full border border-ivory/20 text-ivory/80 transition hover:border-rosegold-300 hover:text-rosegold-200"
-                aria-label={['Instagram', 'Facebook', 'TikTok'][idx]}
-              >
-                <Icon className="h-4 w-4" />
-              </a>
-            ))}
-          </div>
+          {socialLinks.length > 0 && (
+            <div className="mt-8 flex items-center gap-3">
+              {socialLinks.map(({ label, href, icon: Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  className="grid h-9 w-9 place-items-center rounded-full border border-ivory/20 text-ivory/80 transition hover:border-rosegold-300 hover:text-rosegold-200"
+                  aria-label={label}
+                >
+                  <Icon className="h-4 w-4" />
+                </a>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="lg:col-span-3">

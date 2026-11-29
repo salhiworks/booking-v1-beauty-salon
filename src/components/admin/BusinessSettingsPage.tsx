@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Building2, CheckCircle2, Clock4, Globe, Loader2, Mail, MapPin, Phone } from 'lucide-react';
 import PageHeader from './PageHeader';
 import { supabase } from '../../lib/supabase';
@@ -193,11 +193,12 @@ export default function BusinessSettingsPage({
 
             <div className="mt-6 space-y-5">
               <div>
-                <label className="field-label inline-flex items-center gap-1.5">
+                <label className="field-label inline-flex items-center gap-1.5" htmlFor="settings-slot-interval">
                   <Clock4 className="h-3.5 w-3.5" />
                   Slot Interval (minutes)
                 </label>
                 <input
+                  id="settings-slot-interval"
                   type="number"
                   min={5}
                   step={5}
@@ -216,11 +217,12 @@ export default function BusinessSettingsPage({
               </div>
 
               <div>
-                <label className="field-label inline-flex items-center gap-1.5">
+                <label className="field-label inline-flex items-center gap-1.5" htmlFor="settings-booking-notice">
                   <Clock4 className="h-3.5 w-3.5" />
                   Booking Notice (hours)
                 </label>
                 <input
+                  id="settings-booking-notice"
                   type="number"
                   min={0}
                   step={1}
@@ -239,11 +241,12 @@ export default function BusinessSettingsPage({
               </div>
 
               <div>
-                <label className="field-label inline-flex items-center gap-1.5">
+                <label className="field-label inline-flex items-center gap-1.5" htmlFor="settings-time-zone">
                   <Globe className="h-3.5 w-3.5" />
                   Time Zone
                 </label>
                 <select
+                  id="settings-time-zone"
                   value={draft.time_zone}
                   onChange={(e) => setDraft({ ...draft, time_zone: e.target.value })}
                   className="field-input"
@@ -279,13 +282,13 @@ export default function BusinessSettingsPage({
       {!loading && (
         <div className="flex items-center justify-end gap-3">
           {savedAt && (
-            <span className="inline-flex items-center gap-1.5 text-sm text-rosegold-500">
+            <span role="status" className="inline-flex items-center gap-1.5 text-sm text-rosegold-500">
               <CheckCircle2 className="h-4 w-4" />
               Settings saved
             </span>
           )}
           {error && (
-            <span className="rounded-full border border-blush-300/60 bg-blush-50 px-3 py-1.5 text-xs text-blush-600">
+            <span role="alert" className="rounded-full border border-blush-300/60 bg-blush-50 px-3 py-1.5 text-xs text-blush-600">
               {error}
             </span>
           )}
@@ -324,9 +327,10 @@ function Field({
   placeholder?: string;
   type?: string;
 }) {
+  const id = useId();
   return (
     <div>
-      <label className="field-label">{label}</label>
+      <label className="field-label" htmlFor={id}>{label}</label>
       <div className="relative mt-2">
         {icon && (
           <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-mocha-400">
@@ -334,6 +338,7 @@ function Field({
           </span>
         )}
         <input
+          id={id}
           type={type}
           value={value}
           onChange={(e) => onChange(e.target.value)}

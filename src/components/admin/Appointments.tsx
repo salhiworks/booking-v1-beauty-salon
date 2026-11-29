@@ -236,6 +236,7 @@ export default function Appointments() {
                           onClick={(e) => e.stopPropagation()}
                         >
                           <StatusDropdown
+                            label={`Status for ${a.full_name}`}
                             value={a.status}
                             onChange={(s) => updateStatus(a.id, s)}
                             loading={updatingId === a.id}
@@ -265,16 +266,19 @@ export default function Appointments() {
 }
 
 function StatusDropdown({
+  label,
   value,
   onChange,
   loading,
 }: {
+  label: string;
   value: AppointmentStatus;
   onChange: (s: AppointmentStatus) => void;
   loading: boolean;
 }) {
   return (
     <select
+      aria-label={label}
       value={value}
       disabled={loading}
       onChange={(e) => onChange(e.target.value as AppointmentStatus)}

@@ -103,6 +103,7 @@ export default function BusinessHours() {
                 <Switch
                   checked={r.is_open}
                   onChange={(v) => updateLocal(r.id, { is_open: v })}
+                  label={`Open on ${WEEKDAYS[r.weekday]}`}
                 />
                 <span className="text-sm text-mocha-600">
                   {r.is_open ? 'Accepting bookings' : 'Closed'}
@@ -111,8 +112,9 @@ export default function BusinessHours() {
 
               <div className="grid grid-cols-2 gap-3 sm:col-span-5">
                 <div>
-                  <label className="field-label">Opens</label>
+                  <label className="field-label" htmlFor={`hours-${r.id}-opens`}>Opens</label>
                   <input
+                    id={`hours-${r.id}-opens`}
                     type="time"
                     disabled={!r.is_open}
                     value={r.start_time}
@@ -123,8 +125,9 @@ export default function BusinessHours() {
                   />
                 </div>
                 <div>
-                  <label className="field-label">Closes</label>
+                  <label className="field-label" htmlFor={`hours-${r.id}-closes`}>Closes</label>
                   <input
+                    id={`hours-${r.id}-closes`}
                     type="time"
                     disabled={!r.is_open}
                     value={r.end_time}
