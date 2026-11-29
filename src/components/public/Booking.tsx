@@ -816,11 +816,11 @@ function StepDetails(props: {
           {submitting ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Confirming…
+              Sending request…
             </>
           ) : (
             <>
-              Confirm appointment
+              Request appointment
               <ArrowRight className="h-4 w-4" />
             </>
           )}
