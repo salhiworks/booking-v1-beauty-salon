@@ -43,7 +43,7 @@ export default function Footer({ settings }: FooterProps) {
                 key={idx}
                 href="#"
                 className="grid h-9 w-9 place-items-center rounded-full border border-ivory/20 text-ivory/80 transition hover:border-rosegold-300 hover:text-rosegold-200"
-                aria-label="Social link"
+                aria-label={['Instagram', 'Facebook', 'TikTok'][idx]}
               >
                 <Icon className="h-4 w-4" />
               </a>

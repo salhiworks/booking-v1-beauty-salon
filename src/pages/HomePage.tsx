@@ -20,7 +20,7 @@ export default function HomePage() {
   const [blockedDates, setBlockedDates] = useState<BlockedDate[]>([]);
   const [settings, setSettings] = useState<BusinessSettings | null>(null);
   const [loadingServices, setLoadingServices] = useState(true);
-  const [loadError, setLoadError] = useState(false);
+  const [loadError, setLoadError] = useState<false | 'missing' | 'error'>(false);
   const [reload, setReload] = useState(0);
 
   const [initialService, setInitialService] = useState<Service | null>(null);
@@ -55,8 +55,11 @@ export default function HomePage() {
       if (cancelled) return;
 
       if (svcRes.error || hoursRes.error || blockedRes.error || settingsRes.error) {
-        // Never fall back to demo data on a live site.
-        setLoadError(true);
+        // Never fall back to demo data on a live site. A missing table = a fresh, unset-up database.
+        const missingTable = [svcRes, hoursRes, blockedRes, settingsRes].some(
+          (r) => r.error?.code === 'PGRST205' || r.error?.code === '42P01',
+        );
+        setLoadError(missingTable ? 'missing' : 'error');
         setLoadingServices(false);
         return;
       }

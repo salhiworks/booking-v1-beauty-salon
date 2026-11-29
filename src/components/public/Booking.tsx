@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -43,8 +43,8 @@ interface BookingProps {
   settings: BusinessSettings | null;
   initialService: Service | null;
   onReset: () => void;
-  /** The public catalog/settings could not be loaded (never replaced by demo data). */
-  loadError?: boolean;
+  /** The public catalog/settings could not be loaded (never replaced by demo data); "missing" = no tables yet. */
+  loadError?: false | 'missing' | 'error';
   onRetryLoad?: () => void;
 }
 
@@ -54,7 +54,7 @@ const STEP_LABELS: Record<Step, string> = {
   1: 'Service',
   2: 'Date & Time',
   3: 'Your Details',
-  4: 'Confirmed',
+  4: 'Requested',
 };
 
 export default function Booking({
@@ -149,18 +149,15 @@ export default function Booking({
   // Shown instead of the time slots when they can't be trusted.
   const slotsNotice: ReactNode = !timeZone ? (
     <BookingNotice
-      title="Online booking isn't set up yet."
+      title={settings?.time_zone === undefined ? DATABASE_UPDATE_TITLE : "Online booking isn't set up yet."}
       detail={
         settings?.time_zone === undefined
-          ? 'Site owner: run the Full Setup SQL from the guide in the Supabase SQL Editor.'
+          ? DATABASE_UPDATE_DETAIL
           : 'Site owner: choose your business time zone in the dashboard Settings.'
       }
     />
   ) : slotsError === 'missing' ? (
-    <BookingNotice
-      title="Online booking isn't set up yet."
-      detail="Site owner: run the Full Setup SQL from the guide in the Supabase SQL Editor."
-    />
+    <BookingNotice title={DATABASE_UPDATE_TITLE} detail={DATABASE_UPDATE_DETAIL} />
   ) : slotsError === 'error' ? (
     <BookingNotice
       title="We couldn't load the available times. Please try again."
@@ -278,7 +275,13 @@ export default function Booking({
         {/* Body */}
         <div className="mx-auto mt-12 grid max-w-6xl grid-cols-1 gap-8 lg:grid-cols-[1fr_360px]">
           <div className="card-soft p-6 sm:p-10">
-            {loadError && (
+            {loadError === 'missing' && (
+              <BookingNotice
+                title="Online booking isn't set up yet."
+                detail="Site owner: run the Full Setup SQL from the guide in the Supabase SQL Editor."
+              />
+            )}
+            {loadError === 'error' && (
               <BookingNotice
                 title="We couldn't load the available times. Please try again."
                 onRetry={onRetryLoad}
@@ -606,7 +609,7 @@ function StepDateTime({
 
       <div className="mt-10">
         {notice && (
-          <p className="mb-4 rounded-2xl border border-blush-300/60 bg-blush-50 px-4 py-3 text-sm text-blush-600">
+          <p role="alert" className="mb-4 rounded-2xl border border-blush-300/60 bg-blush-50 px-4 py-3 text-sm text-blush-600">
             {notice}
           </p>
         )}
@@ -680,6 +683,11 @@ function StepDateTime({
     </div>
   );
 }
+
+/* An existing database created with an earlier version of the guide's SQL. */
+const DATABASE_UPDATE_TITLE = 'Online booking needs a database update.';
+const DATABASE_UPDATE_DETAIL =
+  'Site owner: this database was set up with an earlier version of the guide. Don\'t run the Full Setup SQL again — it can\'t update existing tables. See "Database setup is out of date" in the project README.';
 
 /* Setup or loading problem, shown where the time slots (or the booking flow) would be. */
 function BookingNotice({
@@ -773,8 +781,9 @@ function StepDetails(props: {
           autoComplete="tel"
         />
         <div className="sm:col-span-2">
-          <label className="field-label">Notes (optional)</label>
+          <label className="field-label" htmlFor="booking-notes">Notes (optional)</label>
           <textarea
+            id="booking-notes"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={4}
@@ -785,7 +794,7 @@ function StepDetails(props: {
       </div>
 
       {error && (
-        <div className="mt-5 rounded-2xl border border-blush-300/60 bg-blush-50 px-4 py-3 text-sm text-blush-600">
+        <div role="alert" className="mt-5 rounded-2xl border border-blush-300/60 bg-blush-50 px-4 py-3 text-sm text-blush-600">
           {error}
         </div>
       )}
@@ -838,9 +847,10 @@ function Field({
   type?: string;
   autoComplete?: string;
 }) {
+  const id = useId();
   return (
     <div>
-      <label className="field-label">{label}</label>
+      <label className="field-label" htmlFor={id}>{label}</label>
       <div className="relative mt-2">
         {icon && (
           <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-mocha-400">
@@ -848,6 +858,7 @@ function Field({
           </span>
         )}
         <input
+          id={id}
           type={type}
           autoComplete={autoComplete}
           value={value}
@@ -884,16 +895,16 @@ function StepSuccess({
   onAnother: () => void;
 }) {
   return (
-    <div className="text-center">
+    <div role="status" className="text-center">
       <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-rosegold-200 to-rosegold-400 text-ivory shadow-soft">
         <CheckCircle2 className="h-7 w-7" />
       </div>
       <h3 className="heading-display mt-6 text-3xl sm:text-4xl">
-        Your appointment is reserved.
+        Appointment request received.
       </h3>
       <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-mocha-600">
-        Thank you, {fullName.split(' ')[0] || 'beautiful'}. We've received
-        your request — you'll receive a confirmation by email shortly.
+        Thank you, {fullName.split(' ')[0] || 'beautiful'}. Your request is
+        pending confirmation — we'll confirm by email shortly.
       </p>
 
       <div className="mx-auto mt-8 max-w-xl rounded-3xl border border-pearl/70 bg-white/70 p-6 text-left">

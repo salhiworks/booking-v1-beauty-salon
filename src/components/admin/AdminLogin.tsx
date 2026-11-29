@@ -84,10 +84,11 @@ export default function AdminLogin({ onSubmit, loading, error }: AdminLoginProps
 
           <div className="mt-8 space-y-5">
             <div>
-              <label className="field-label">Email</label>
+              <label className="field-label" htmlFor="admin-email">Email</label>
               <div className="relative mt-2">
                 <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-mocha-400" />
                 <input
+                  id="admin-email"
                   type="email"
                   autoComplete="email"
                   value={email}
@@ -99,10 +100,11 @@ export default function AdminLogin({ onSubmit, loading, error }: AdminLoginProps
             </div>
 
             <div>
-              <label className="field-label">Password</label>
+              <label className="field-label" htmlFor="admin-password">Password</label>
               <div className="relative mt-2">
                 <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-mocha-400" />
                 <input
+                  id="admin-password"
                   type="password"
                   autoComplete="current-password"
                   value={password}
@@ -114,7 +116,7 @@ export default function AdminLogin({ onSubmit, loading, error }: AdminLoginProps
             </div>
 
             {message && (
-              <div className="rounded-2xl border border-blush-300/60 bg-blush-50 px-4 py-3 text-sm text-blush-600">
+              <div role="alert" className="rounded-2xl border border-blush-300/60 bg-blush-50 px-4 py-3 text-sm text-blush-600">
                 {message}
               </div>
             )}
