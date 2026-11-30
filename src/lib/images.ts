@@ -34,8 +34,8 @@ export const serviceImageMap: { keyword: string; url: string; alt: string }[] = 
   },
   {
     keyword: 'brow',
-    url: 'https://images.unsplash.com/photo-1583241800698-9c2e6b7f6f7e?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Refined brow shaping in a premium beauty studio',
+    url: 'https://images.unsplash.com/photo-1792679430669-caa0d70a9c52?auto=format&fit=crop&w=1200&q=80',
+    alt: 'Brow shaping with tweezers, close up',
   },
   {
     keyword: 'lash',
