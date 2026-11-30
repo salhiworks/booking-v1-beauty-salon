@@ -9,8 +9,8 @@ const values = [
   },
   {
     icon: ShieldCheck,
-    title: 'Trained artistry',
-    body: 'Every team member is fully qualified and continuously trained in modern beauty.',
+    title: 'Clear from the start',
+    body: 'Each treatment is explained before it begins, so you know exactly what to expect.',
   },
   {
     icon: Heart,
@@ -51,11 +51,11 @@ export default function About() {
             />
           </div>
 
-          {/* Floating credentials */}
+          {/* Floating detail */}
           <div className="absolute -left-6 top-10 hidden rounded-2xl border border-pearl/70 bg-ivory/90 p-5 shadow-soft backdrop-blur md:block">
-            <div className="font-display text-3xl text-espresso">12<span className="text-rosegold-400">+</span></div>
+            <div className="font-display text-3xl text-espresso">1<span className="text-rosegold-400">:</span>1</div>
             <div className="text-[11px] uppercase tracking-wider-2 text-mocha-500">
-              Years of beauty artistry
+              Private consultations
             </div>
           </div>
         </div>
@@ -74,8 +74,8 @@ export default function About() {
             We built Maison Lumière for clients who want their beauty
             appointments to feel like a quiet ritual — calm music, warm light,
             unhurried hands. Every facial, makeup session, brow shape and
-            styling appointment is led by a senior artist who is in the studio
-            with you from start to finish.
+            styling appointment is led by one artist who stays with you from
+            start to finish.
           </p>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-mocha-600">
             No upsell, no rush, no formula. Just thoughtful beauty, tailored

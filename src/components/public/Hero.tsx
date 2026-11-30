@@ -55,9 +55,9 @@ export default function Hero({ settings, onBook }: HeroProps) {
           </div>
 
           <div className="mt-12 grid grid-cols-3 max-w-md gap-6 border-t border-mocha-400/15 pt-8">
-            <Stat label="Years of artistry" value="12+" />
-            <Stat label="Average rating" value="4.96" icon />
-            <Stat label="Signature treatments" value="20+" />
+            <Stat label="Booking" value="Online" />
+            <Stat label="Consultation first" value="1:1" />
+            <Stat label="Makeup · brows · lashes" value="Facials" />
           </div>
         </div>
 
@@ -81,19 +81,17 @@ export default function Hero({ settings, onBook }: HeroProps) {
               Signature Atelier
             </div>
 
-            {/* Quote card */}
+            {/* What to expect card */}
             <div className="absolute bottom-6 left-6 right-6 rounded-2xl border border-white/30 bg-white/85 p-5 backdrop-blur-md">
               <div className="flex items-center gap-1 text-rosegold-400">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className="h-3.5 w-3.5 fill-current" />
-                ))}
+                <Sparkles className="h-3.5 w-3.5" />
               </div>
               <p className="mt-2 font-display text-lg italic leading-snug text-espresso">
-                “A calm, almost cinematic ritual — I left looking like
-                myself, only softer.”
+                Every session begins with a private consultation, then an
+                unhurried treatment tailored to you.
               </p>
               <p className="mt-1 text-[11px] uppercase tracking-wider-2 text-mocha-500">
-                Camille R. · Signature Facial
+                How a visit works
               </p>
             </div>
           </div>

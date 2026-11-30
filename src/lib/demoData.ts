@@ -5,7 +5,7 @@ import type { BusinessHour, BusinessSettings, Service } from './types';
 export const DEMO_SERVICES: Service[] = [
   { id: 'demo-1', name: 'Signature Facial', description: 'Treat your skin with our signature deep cleansing and hydration facial.', duration_minutes: 60, price: 85, is_active: true },
   { id: 'demo-2', name: 'Full Makeup Session', description: 'Professional makeup application for any special occasion or event.', duration_minutes: 45, price: 65, is_active: true },
-  { id: 'demo-3', name: 'Brow Shaping & Tint', description: 'Expert brow shaping combined with a custom tint for a polished look.', duration_minutes: 30, price: 40, is_active: true },
+  { id: 'demo-3', name: 'Brow Shaping & Tint', description: 'Precise brow shaping combined with a custom tint for a polished look.', duration_minutes: 30, price: 40, is_active: true },
   { id: 'demo-4', name: 'Lash Lift & Tint', description: 'Lift and darken your natural lashes for a beautiful, effortless look.', duration_minutes: 60, price: 75, is_active: true },
   { id: 'demo-5', name: 'Bridal Consultation', description: 'A specialized consultation to plan your perfect bridal beauty look.', duration_minutes: 45, price: 50, is_active: true },
 ].sort((a, b) => a.price - b.price);
