@@ -100,7 +100,7 @@ export default function Hero({ settings, onBook }: HeroProps) {
           <div className="absolute -left-6 bottom-12 hidden h-44 w-36 overflow-hidden rounded-3xl ring-1 ring-pearl/70 shadow-soft md:block">
             <img
               src={heroImages.secondary}
-              alt="Makeup artist preparing a soft glam look"
+              alt="A woman with long wavy hair, seen from behind against a pink wall"
               className="h-full w-full object-cover"
               loading="lazy"
             />

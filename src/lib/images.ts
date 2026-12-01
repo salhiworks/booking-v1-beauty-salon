@@ -29,8 +29,8 @@ export const serviceImageMap: { keyword: string; url: string; alt: string }[] = 
   },
   {
     keyword: 'makeup',
-    url: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Makeup artist applying soft glam look to a client',
+    url: 'https://images.unsplash.com/photo-1709477542170-f11ee7d471a0?auto=format&fit=crop&w=1200&q=80',
+    alt: 'A makeup artist brushing eyeshadow onto a client\'s eyelid',
   },
   {
     keyword: 'brow',
